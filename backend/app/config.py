@@ -42,7 +42,7 @@ class Settings(BaseSettings):
     # Server / Public URL
     public_base_url: str = ""
     port: int = 8000
-    database_path: str = str(ROOT_DIR / "fitcall.db")
+    database_path: str = str(ROOT_DIR / "dumbbelldesk.db")
 
     # Gym Branding
     gym_name: str = "Rocket Fitness"

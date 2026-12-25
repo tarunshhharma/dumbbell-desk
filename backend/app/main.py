@@ -185,7 +185,7 @@ def create_app(
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
         logger.info(
-            "FitCall AI starting | gym=%s | sarvam_configured=%s | twilio_configured=%s",
+            "Dumbbell Desk starting | gym=%s | sarvam_configured=%s | twilio_configured=%s",
             app_settings.gym_name,
             app_settings.has_sarvam_key,
             app_settings.has_twilio_creds,
@@ -195,7 +195,7 @@ def create_app(
         await tts_client.close()
 
     app = FastAPI(
-        title="FitCall AI — Rocket Fitness Voice AI",
+        title="Dumbbell Desk — Rocket Fitness Voice AI",
         description="Inbound & Outbound Gym Membership Voice AI powered by Twilio Media Streams + Sarvam AI",
         version="1.0.0",
         lifespan=lifespan,
@@ -699,7 +699,7 @@ def create_app(
         if index_file.exists():
             return FileResponse(str(index_file))
         return {
-            "message": "FitCall AI Backend Running. Build frontend (`cd frontend && npm run build`) or run `npm run dev`.",
+            "message": "Dumbbell Desk Backend Running. Build frontend (`cd frontend && npm run build`) or run `npm run dev`.",
             "docs": "/docs",
             "status": "/api/status",
         }

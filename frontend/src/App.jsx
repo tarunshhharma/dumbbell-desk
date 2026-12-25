@@ -157,7 +157,7 @@ export default function App() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-lg font-bold tracking-tight text-white">FitCall AI</h1>
+                <h1 className="text-lg font-bold tracking-tight text-white">Dumbbell Desk</h1>
                 <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
                   {status?.gym_name || "Rocket Fitness"}
                 </span>

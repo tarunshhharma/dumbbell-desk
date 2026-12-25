@@ -1,4 +1,4 @@
-# FitCall AI — One-command launcher (uses the project's .venv)
+﻿# Dumbbell Desk — One-command launcher (uses the project's .venv)
 $ErrorActionPreference = "Stop"
 
 if (-not (Test-Path ".env")) {
@@ -11,5 +11,5 @@ if (-not (Test-Path $uvicorn)) {
     Write-Error "Virtual environment not found at .venv\Scripts\uvicorn.exe. Run setup steps in README.md first."
 }
 
-Write-Host "Starting FitCall AI on http://localhost:8000 ..." -ForegroundColor Green
+Write-Host "Starting Dumbbell Desk on http://localhost:8000 ..." -ForegroundColor Green
 & $uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port 8000 --reload

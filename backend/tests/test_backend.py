@@ -17,7 +17,7 @@ from app.twilio_client import TwilioVoiceService
 
 
 def _make_test_app(tmp_path: Path):
-    db_path = str(tmp_path / "test_fitcall.db")
+    db_path = str(tmp_path / "test_dumbbelldesk.db")
     settings = Settings(
         sarvam_api_key="",
         twilio_account_sid="",

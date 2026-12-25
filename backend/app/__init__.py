@@ -1,1 +1,1 @@
-"""FitCall AI backend package."""
+"""Dumbbell Desk backend package."""
