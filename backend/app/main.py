@@ -750,12 +750,19 @@ def create_app(
     if assets_dir.exists():
         app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
 
-    @app.get("/logo.jpg", include_in_schema=False)
+    @app.get("/logo.png", include_in_schema=False)
     async def serve_logo():
-        logo_file = dist_dir / "logo.jpg"
+        logo_file = dist_dir / "logo.png"
         if logo_file.exists():
-            return FileResponse(str(logo_file), media_type="image/jpeg")
+            return FileResponse(str(logo_file), media_type="image/png")
         raise HTTPException(status_code=404, detail="Logo not found")
+
+    @app.get("/favicon.png", include_in_schema=False)
+    async def serve_favicon():
+        fav_file = dist_dir / "favicon.png"
+        if fav_file.exists():
+            return FileResponse(str(fav_file), media_type="image/png")
+        raise HTTPException(status_code=404, detail="Favicon not found")
 
     @app.get("/", include_in_schema=False)
     async def serve_root():
