@@ -33,24 +33,24 @@ export default function PlansCatalog({
   };
 
   return (
-    <section className="rounded-2xl border border-stone-200/90 bg-white p-6 shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+    <section className="rounded-2xl border border-stone-200/90 bg-white p-4 sm:p-6 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4 mb-5 sm:mb-6">
         <div>
-          <h2 className="text-xl font-extrabold text-stone-900 flex items-center gap-2 tracking-tight">
-            <Flame className="h-5 w-5 text-orange-500" /> Rocket Fitness Membership Plans
+          <h2 className="text-lg sm:text-xl font-extrabold text-stone-900 flex items-center gap-2 tracking-tight">
+            <Flame className="h-5 w-5 text-orange-500 shrink-0" /> Rocket Fitness Membership Plans
           </h2>
-          <p className="text-sm text-stone-500 mt-0.5">
+          <p className="text-xs sm:text-sm text-stone-500 mt-0.5">
             Live catalog &amp; <span className="font-mono font-semibold text-orange-600">FIT2027</span> discount pricing quoted by {agentName} during calls
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="inline-flex rounded-xl bg-stone-100 p-1 border border-stone-200">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="grid grid-cols-3 sm:inline-flex flex-1 sm:flex-none rounded-xl bg-stone-100 p-1 border border-stone-200">
             {["monthly", "quarterly", "annual"].map((c) => (
               <button
                 key={c}
                 onClick={() => setCycle(c)}
-                className={`rounded-lg px-3.5 py-1.5 text-sm font-semibold capitalize transition ${
+                className={`rounded-lg px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-semibold capitalize transition ${
                   cycle === c ? "bg-stone-900 text-white shadow-xs" : "text-stone-500 hover:text-stone-900"
                 }`}
               >
@@ -60,13 +60,13 @@ export default function PlansCatalog({
           </div>
           <button
             onClick={() => setApplyPromo((v) => !v)}
-            className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-bold transition ${
+            className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-bold transition ${
               applyPromo
                 ? "border-orange-300 bg-orange-50 text-orange-700"
                 : "border-stone-200 bg-white text-stone-500"
             }`}
           >
-            <Sparkles className="h-4 w-4" /> FIT2027 · 20% Off
+            <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> FIT2027 · 20% Off
           </button>
         </div>
       </div>

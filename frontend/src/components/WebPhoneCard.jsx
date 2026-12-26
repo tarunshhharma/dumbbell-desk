@@ -254,7 +254,7 @@ export default function WebPhoneCard({
   const activeLangObj = languages.find((l) => l.code === language);
 
   return (
-    <div className="h-full overflow-y-auto rounded-2xl border border-stone-200/90 bg-white p-6 shadow-sm flex flex-col justify-between gap-5">
+    <div className="lg:h-full lg:overflow-y-auto rounded-2xl border border-stone-200/90 bg-white p-4 sm:p-6 shadow-sm flex flex-col justify-between gap-4 sm:gap-5">
       <div className="space-y-5">
         {/* Header Row */}
         <div className="flex items-center justify-between">
@@ -401,7 +401,7 @@ export default function WebPhoneCard({
 
               {showOptions && (
                 <div className="mt-3 space-y-2.5">
-                  <div className="grid grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <input
                       value={callerName}
                       onChange={(e) => setCallerName(e.target.value)}
@@ -489,15 +489,15 @@ export default function WebPhoneCard({
               </div>
             </div>
 
-            {/* Quick prompts */}
-            <div className="flex flex-wrap gap-2">
+            {/* Quick prompts — single scrollable row on phone, wrapped on desktop */}
+            <div className="flex flex-nowrap sm:flex-wrap gap-2 overflow-x-auto pb-1 sm:pb-0">
               {QUICK_PHRASES.map((phrase, idx) => (
                 <button
                   key={idx}
                   type="button"
                   disabled={busy || recording}
                   onClick={() => handleSendText(phrase)}
-                  className="rounded-full border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-medium text-stone-600 hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700 disabled:opacity-50 transition"
+                  className="shrink-0 rounded-full border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-medium text-stone-600 hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700 disabled:opacity-50 transition"
                 >
                   {phrase}
                 </button>

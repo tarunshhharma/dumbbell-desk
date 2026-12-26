@@ -70,8 +70,8 @@ export default function OutboundLauncher({
   };
 
   return (
-    <div className="h-full overflow-y-auto flex flex-col justify-between gap-4">
-      <div className="flex-1 rounded-2xl border border-stone-200/90 bg-white p-6 shadow-sm flex flex-col justify-between gap-4">
+    <div className="lg:h-full lg:overflow-y-auto flex flex-col justify-between gap-4">
+      <div className="flex-1 rounded-2xl border border-stone-200/90 bg-white p-4 sm:p-6 shadow-sm flex flex-col justify-between gap-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-orange-50 text-orange-600 border border-orange-200">
@@ -113,7 +113,7 @@ export default function OutboundLauncher({
             className="w-full rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 text-sm text-stone-900 placeholder-stone-400 focus:border-orange-400 focus:bg-white focus:outline-none"
           />
 
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <input
               type="text"
               placeholder="Prospect name"

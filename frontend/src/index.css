@@ -3,6 +3,12 @@
 @tailwind utilities;
 
 @layer base {
+  html,
+  body {
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
     font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
     background:
@@ -10,6 +16,10 @@
       radial-gradient(ellipse 55% 45% at 88% 0%, rgba(16, 185, 129, 0.08), transparent),
       #fafaf9;
     min-height: 100vh;
+  }
+
+  button {
+    touch-action: manipulation;
   }
 
   code, pre, .font-mono {

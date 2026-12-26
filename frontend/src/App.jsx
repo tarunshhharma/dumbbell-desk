@@ -192,24 +192,24 @@ export default function App() {
 
   return (
     <div className="min-h-screen text-stone-900">
-      {/* Crisp Full-Width Light Header */}
-      <header className="sticky top-0 z-30 border-b border-stone-200/80 bg-white/90 backdrop-blur-xl">
-        <div className="mx-auto max-w-[1440px] px-4 sm:px-8 h-[76px] flex items-center justify-between gap-4">
+      {/* Responsive Light Header (2-row on phones, single-row on md+) */}
+      <header className="sticky top-0 z-30 border-b border-stone-200/80 bg-white/95 backdrop-blur-xl">
+        <div className="mx-auto max-w-[1440px] px-4 sm:px-8 py-2.5 md:py-0 md:h-[76px] flex flex-wrap md:flex-nowrap items-center justify-between gap-2.5 md:gap-4">
           {/* Brand */}
-          <div className="flex items-center gap-3.5">
-            <BrandLogo className="h-14 w-14" />
+          <div className="flex items-center gap-2.5 sm:gap-3.5">
+            <BrandLogo className="h-11 w-11 md:h-14 md:w-14" />
             <div>
-              <h1 className="text-xl font-extrabold tracking-tight text-stone-900 leading-none">
+              <h1 className="text-base sm:text-xl font-extrabold tracking-tight text-stone-900 leading-none">
                 Dumbbell Desk
               </h1>
-              <p className="text-xs text-stone-500 mt-1 font-medium">
+              <p className="text-[11px] sm:text-xs text-stone-500 mt-0.5 sm:mt-1 font-medium">
                 {status?.gym_name || "Rocket Fitness"} · {status?.gym_city || "Noida"}
               </p>
             </div>
           </div>
 
           {/* 2 Clean Tabs with Smooth Sliding Pill Indicator */}
-          <nav className="relative grid grid-cols-2 w-[280px] sm:w-[310px] rounded-xl border border-stone-200/90 bg-stone-100/90 p-1">
+          <nav className="order-3 md:order-2 relative grid grid-cols-2 w-full md:w-[310px] rounded-xl border border-stone-200/90 bg-stone-100/90 p-1">
             <span
               aria-hidden="true"
               className={`pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-lg bg-stone-900 shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
@@ -218,7 +218,7 @@ export default function App() {
             />
             <button
               onClick={() => setActiveTab("desk")}
-              className={`relative z-10 flex items-center justify-center gap-2 rounded-lg py-1.5 text-sm font-semibold transition-colors duration-200 ${
+              className={`relative z-10 flex items-center justify-center gap-2 rounded-lg py-2 md:py-1.5 text-sm font-semibold transition-colors duration-200 ${
                 activeTab === "desk" ? "text-white" : "text-stone-600 hover:text-stone-900"
               }`}
             >
@@ -227,7 +227,7 @@ export default function App() {
             </button>
             <button
               onClick={() => setActiveTab("crm")}
-              className={`relative z-10 flex items-center justify-center gap-2 rounded-lg py-1.5 text-sm font-semibold transition-colors duration-200 ${
+              className={`relative z-10 flex items-center justify-center gap-2 rounded-lg py-2 md:py-1.5 text-sm font-semibold transition-colors duration-200 ${
                 activeTab === "crm" ? "text-white" : "text-stone-600 hover:text-stone-900"
               }`}
             >
@@ -248,10 +248,10 @@ export default function App() {
           </nav>
 
           {/* System Status Trigger */}
-          <div className="relative" ref={systemMenuRef}>
+          <div className="order-2 md:order-3 relative" ref={systemMenuRef}>
             <button
               onClick={() => setShowSystemMenu((v) => !v)}
-              className="inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-sm font-semibold text-stone-700 hover:border-stone-300 shadow-xs transition"
+              className="inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold text-stone-700 hover:border-stone-300 shadow-xs transition"
             >
               <span
                 className={`h-2.5 w-2.5 rounded-full ${
@@ -265,7 +265,7 @@ export default function App() {
             </button>
 
             {showSystemMenu && (
-              <div className="animate-panel-swap absolute right-0 mt-2 w-80 rounded-2xl border border-stone-200 bg-white p-4 shadow-xl shadow-stone-900/10 space-y-3.5 z-40">
+              <div className="animate-panel-swap absolute right-0 mt-2 w-[calc(100vw-2rem)] max-w-80 rounded-2xl border border-stone-200 bg-white p-4 shadow-xl shadow-stone-900/10 space-y-3.5 z-40">
                 <div className="text-sm font-bold text-stone-900 border-b border-stone-100 pb-2.5">
                   System &amp; Credit Guard
                 </div>
@@ -307,11 +307,11 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Content — Full Width, Zero Wasted Margins */}
-      <main className="mx-auto max-w-[1440px] px-4 sm:px-8 py-5 space-y-6">
+      {/* Main Content — Full Width, Mobile Friendly */}
+      <main className="mx-auto max-w-[1440px] px-3.5 sm:px-8 py-4 sm:py-5 space-y-5 sm:space-y-6">
         {activeTab === "desk" && (
-          <div key="desk-view" className="animate-view-enter space-y-6">
-            <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:h-[600px]">
+          <div key="desk-view" className="animate-view-enter space-y-5 sm:space-y-6">
+            <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 lg:h-[600px]">
               <div className="lg:col-span-5 flex flex-col gap-3 min-h-0 h-full">
                 {/* Sliding Channel Switch */}
                 <div className="relative shrink-0 grid grid-cols-2 rounded-xl border border-stone-200 bg-stone-100/90 p-1">

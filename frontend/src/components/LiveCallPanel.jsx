@@ -120,9 +120,9 @@ export default function LiveCallPanel({
       : baseStateInfo;
 
   return (
-    <div className="rounded-2xl border border-stone-200/90 bg-white shadow-sm flex flex-col h-full min-h-[520px] overflow-hidden">
+    <div className="rounded-2xl border border-stone-200/90 bg-white shadow-sm flex flex-col lg:h-full min-h-[420px] lg:min-h-[520px] overflow-hidden">
       {/* Top Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-stone-100 bg-stone-50/60">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 px-4 sm:px-5 py-3.5 border-b border-stone-100 bg-stone-50/60">
         <div className="flex items-center gap-2 overflow-x-auto max-w-full">
           {calls.length === 0 ? (
             <span className="text-sm font-bold text-stone-700">Live Conversation & AI Actions</span>
@@ -230,7 +230,7 @@ export default function LiveCallPanel({
           {/* Transcript */}
           <div
             ref={scrollRef}
-            className="lg:col-span-8 overflow-y-auto p-5 space-y-4 bg-white"
+            className="lg:col-span-8 max-h-[360px] lg:max-h-none overflow-y-auto p-4 sm:p-5 space-y-3.5 sm:space-y-4 bg-white"
           >
             {(selectedCall.messages || []).map((msg, idx) => {
               const isUser = msg.role === "user";
