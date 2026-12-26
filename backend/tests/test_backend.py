@@ -12,6 +12,7 @@ from app.event_bus import DashboardEventBus
 from app.gym_catalog import calculate_offer, filter_plans
 from app.gym_tools import GymToolExecutor
 from app.main import create_app
+from app.prompts import SUPPORTED_LANGUAGES, build_opening_greeting
 from app.sarvam_tts import normalize_for_tts
 from app.twilio_client import TwilioVoiceService
 
@@ -147,12 +148,22 @@ def test_simulator_end_to_end(tmp_path: Path):
                 "caller_name": "Tarun",
                 "fitness_goal": "muscle_gain",
                 "preferred_language": "en-IN",
+                "selected_plan_id": "transformation_pt",
+                "selected_billing_cycle": "annual",
                 "include_audio": False,
             },
         )
         assert start.status_code == 200
         start_data = start.json()
         assert "Tarun" in start_data["greeting"]
+        assert "Transformation + PT" in start_data["greeting"]
+
+        ctx = client.post(
+            f"/api/simulator/{start_data['call_id']}/context",
+            json={"selected_plan_id": "resolution_duo", "selected_billing_cycle": "quarterly"},
+        )
+        assert ctx.status_code == 200
+        assert ctx.json()["selected_plan_name"] == "New Year Duo Pass"
 
         reply = client.post(
             f"/api/simulator/{start_data['call_id']}/message",
@@ -160,3 +171,49 @@ def test_simulator_end_to_end(tmp_path: Path):
         )
         assert reply.status_code == 200
         assert reply.json()["reply"]
+
+
+def test_all_ten_indian_languages_supported(tmp_path: Path):
+    _app, settings, _db = _make_test_app(tmp_path)
+    indian_langs = [l for l in SUPPORTED_LANGUAGES if l["code"] != "en-IN"]
+    assert len(indian_langs) == 10
+    for lang in SUPPORTED_LANGUAGES:
+        inb = build_opening_greeting(settings=settings, direction="inbound", preferred_language=lang["code"])
+        outb = build_opening_greeting(settings=settings, direction="outbound", preferred_language=lang["code"])
+        assert settings.gym_name in inb
+        assert settings.gym_name in outb
+
+    # Male voice uses male name and masculine Hindi grammar
+    male_hi = build_opening_greeting(
+        settings=settings,
+        direction="inbound",
+        preferred_language="hi-IN",
+        agent_name="Tarun",
+        agent_gender="male",
+    )
+    assert "Tarun" in male_hi
+    assert "बोल रहा हूँ" in male_hi
+
+
+def test_voice_persona_switch_and_clear_call_history(tmp_path: Path):
+    app, _settings, _db = _make_test_app(tmp_path)
+    with TestClient(app) as client:
+        sel = client.post(
+            "/api/voice/select",
+            json={"model": "bulbul:v4-flash", "speaker": "ashwin_en_sports_energetic"},
+        )
+        assert sel.status_code == 200
+        assert sel.json()["agent_name"] == "Ashwin"
+        assert sel.json()["agent_gender"] == "male"
+
+        start = client.post(
+            "/api/simulator/start",
+            json={"direction": "inbound", "caller_name": "Demo", "include_audio": False},
+        )
+        assert start.status_code == 200
+        assert "Ashwin" in start.json()["greeting"]
+
+        cleared = client.delete("/api/calls")
+        assert cleared.status_code == 200
+        assert cleared.json()["deleted"] >= 1
+        assert client.get("/api/calls").json()["calls"] == []

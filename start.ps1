@@ -1,4 +1,4 @@
-﻿# Dumbbell Desk — One-command launcher (uses the project's .venv)
+# Dumbbell Desk — One-command launcher (uses the project's .venv)
 $ErrorActionPreference = "Stop"
 
 if (-not (Test-Path ".env")) {

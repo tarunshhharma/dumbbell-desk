@@ -29,11 +29,18 @@ export const api = {
   createLead: (body) => request("/api/leads", { method: "POST", body: JSON.stringify(body) }),
   getBookings: () => request("/api/bookings"),
   getCalls: () => request("/api/calls"),
+  clearCalls: () => request("/api/calls", { method: "DELETE" }),
+  deleteCall: (callId) => request(`/api/calls/${encodeURIComponent(callId)}`, { method: "DELETE" }),
   getCallDetail: (callId) => request(`/api/calls/${encodeURIComponent(callId)}`),
   launchOutboundCall: (body) =>
     request("/api/calls/outbound", { method: "POST", body: JSON.stringify(body) }),
   startSimulator: (body) =>
     request("/api/simulator/start", { method: "POST", body: JSON.stringify(body) }),
+  updateSimulatorContext: (callId, body) =>
+    request(`/api/simulator/${encodeURIComponent(callId)}/context`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
   sendSimulatorMessage: (callId, body) =>
     request(`/api/simulator/${encodeURIComponent(callId)}/message`, {
       method: "POST",

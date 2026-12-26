@@ -18,9 +18,9 @@ from .call_session import VoiceCallSession
 from .config import ROOT_DIR, Settings, get_settings
 from .database import Database
 from .event_bus import event_bus
-from .gym_catalog import GYM_INFO, calculate_offer, get_all_plans
+from .gym_catalog import GYM_INFO, PLANS_BY_ID, calculate_offer, get_all_plans
 from .gym_tools import GymToolExecutor
-from .prompts import build_opening_greeting, build_system_prompt
+from .prompts import SUPPORTED_LANGUAGES, build_opening_greeting, build_system_prompt
 from .sarvam_llm import SarvamLLMClient
 from .sarvam_stt import transcribe_audio_clip
 from .sarvam_tts import SarvamTTSClient
@@ -35,67 +35,37 @@ logger = logging.getLogger(__name__)
 
 # --- Request Schemas ---
 CURATED_VOICES: list[dict[str, str]] = [
-    {
-        "speaker": "ishita_enhi_customer_expressive",
-        "model": "bulbul:v4-flash",
-        "label": "Ishita · Expressive Hinglish (Recommended)",
-    },
-    {
-        "speaker": "simran_en_sales",
-        "model": "bulbul:v4-flash",
-        "label": "Simran · Energetic Sales (EN/Hinglish)",
-    },
-    {
-        "speaker": "simran_en_conversation",
-        "model": "bulbul:v4-flash",
-        "label": "Simran · Natural Conversation",
-    },
-    {
-        "speaker": "ritu_hi_customer_warm",
-        "model": "bulbul:v4-flash",
-        "label": "Ritu · Warm Customer Care (HI/Hinglish)",
-    },
-    {
-        "speaker": "ritu_hi_social_lively",
-        "model": "bulbul:v4-flash",
-        "label": "Ritu · Lively & Upbeat",
-    },
-    {
-        "speaker": "simran_hi_social_energetic",
-        "model": "bulbul:v4-flash",
-        "label": "Simran · High-Energy Fitness Vibe",
-    },
-    {
-        "speaker": "amelia_en_conversational",
-        "model": "bulbul:v4-flash",
-        "label": "Amelia · Natural English Conversation",
-    },
-    {
-        "speaker": "dev_en_conversational",
-        "model": "bulbul:v4-flash",
-        "label": "Dev · Male Conversational (EN)",
-    },
-    {
-        "speaker": "ashwin_en_sports_energetic",
-        "model": "bulbul:v4-flash",
-        "label": "Ashwin · Male Sports Coach (Energetic)",
-    },
-    {
-        "speaker": "tarun_hi_sales",
-        "model": "bulbul:v4-flash",
-        "label": "Tarun · Male Sales (HI/Hinglish)",
-    },
-    {
-        "speaker": "simran",
-        "model": "bulbul:v3",
-        "label": "Simran · Classic Warm (Bulbul v3)",
-    },
-    {
-        "speaker": "kavya",
-        "model": "bulbul:v3",
-        "label": "Kavya · Friendly Warm (Bulbul v3)",
-    },
+    {"speaker": "ishita_enhi_customer_expressive", "model": "bulbul:v4-flash", "lang": "en-IN", "agent_name": "Ishita", "gender": "female", "label": "Ishita · Expressive Hinglish (EN/HI)"},
+    {"speaker": "simran_en_sales", "model": "bulbul:v4-flash", "lang": "en-IN", "agent_name": "Simran", "gender": "female", "label": "Simran · Energetic Sales (EN)"},
+    {"speaker": "amelia_en_conversational", "model": "bulbul:v4-flash", "lang": "en-IN", "agent_name": "Amelia", "gender": "female", "label": "Amelia · Natural English (EN)"},
+    {"speaker": "ashwin_en_sports_energetic", "model": "bulbul:v4-flash", "lang": "en-IN", "agent_name": "Ashwin", "gender": "male", "label": "Ashwin · Sports Coach (EN · Male)"},
+    {"speaker": "ritu_hi_customer_warm", "model": "bulbul:v4-flash", "lang": "hi-IN", "agent_name": "Ritu", "gender": "female", "label": "Ritu · Warm Hindi (HI)"},
+    {"speaker": "simran_hi_social_energetic", "model": "bulbul:v4-flash", "lang": "hi-IN", "agent_name": "Simran", "gender": "female", "label": "Simran · Energetic Hindi (HI)"},
+    {"speaker": "tarun_hi_sales", "model": "bulbul:v4-flash", "lang": "hi-IN", "agent_name": "Tarun", "gender": "male", "label": "Tarun · Male Sales (HI · Male)"},
+    {"speaker": "nila_ta_customer", "model": "bulbul:v4-flash", "lang": "ta-IN", "agent_name": "Nila", "gender": "female", "label": "Nila · Tamil Customer (TA)"},
+    {"speaker": "sravani_te_companion", "model": "bulbul:v4-flash", "lang": "te-IN", "agent_name": "Sravani", "gender": "female", "label": "Sravani · Telugu Warm (TE)"},
+    {"speaker": "sahana_kn_customer", "model": "bulbul:v4-flash", "lang": "kn-IN", "agent_name": "Sahana", "gender": "female", "label": "Sahana · Kannada Customer (KN)"},
+    {"speaker": "anagha_ml_companion", "model": "bulbul:v4-flash", "lang": "ml-IN", "agent_name": "Anagha", "gender": "female", "label": "Anagha · Malayalam Warm (ML)"},
+    {"speaker": "roopa_bn_conversational", "model": "bulbul:v4-flash", "lang": "bn-IN", "agent_name": "Roopa", "gender": "female", "label": "Roopa · Bengali Natural (BN)"},
+    {"speaker": "ishita_mr_conversational", "model": "bulbul:v4-flash", "lang": "mr-IN", "agent_name": "Ishita", "gender": "female", "label": "Ishita · Marathi Natural (MR)"},
+    {"speaker": "pooja_gu_customer", "model": "bulbul:v4-flash", "lang": "gu-IN", "agent_name": "Pooja", "gender": "female", "label": "Pooja · Gujarati Customer (GU)"},
+    {"speaker": "anand_pa_customer", "model": "bulbul:v4-flash", "lang": "pa-IN", "agent_name": "Anand", "gender": "male", "label": "Anand · Punjabi Customer (PA · Male)"},
+    {"speaker": "subhashree_or_customer", "model": "bulbul:v4-flash", "lang": "od-IN", "agent_name": "Subhashree", "gender": "female", "label": "Subhashree · Odia Customer (OD)"},
+    {"speaker": "simran", "model": "bulbul:v3", "lang": "en-IN", "agent_name": "Simran", "gender": "female", "label": "Simran · Classic Warm (Bulbul v3)"},
+    {"speaker": "kavya", "model": "bulbul:v3", "lang": "hi-IN", "agent_name": "Kavya", "gender": "female", "label": "Kavya · Friendly Warm (Bulbul v3)"},
 ]
+
+VOICE_META_BY_SPEAKER: dict[str, dict[str, str]] = {v["speaker"]: v for v in CURATED_VOICES}
+
+
+def resolve_voice_persona(speaker: str, fallback_name: str = "Riya") -> tuple[str, str]:
+    meta = VOICE_META_BY_SPEAKER.get(speaker)
+    if meta:
+        return meta["agent_name"], meta["gender"]
+    if speaker:
+        inferred_name = speaker.split("_")[0].capitalize()
+        return inferred_name, "female"
+    return fallback_name, "female"
 
 
 class VoicePreviewRequest(BaseModel):
@@ -125,6 +95,8 @@ class OutboundCallRequest(BaseModel):
     preferred_language: str = "en-IN"
     lead_id: str | None = None
     notes: str = ""
+    selected_plan_id: str = ""
+    selected_billing_cycle: str = "quarterly"
     public_base_url: str | None = None
 
 
@@ -141,8 +113,15 @@ class SimulatorStartRequest(BaseModel):
     phone_number: str = "+919800000099"
     fitness_goal: str = "weight_loss"
     preferred_language: str = "en-IN"
+    selected_plan_id: str = ""
+    selected_billing_cycle: str = "quarterly"
     include_audio: bool = False
     mock_mode: bool = False
+
+
+class SimulatorContextRequest(BaseModel):
+    selected_plan_id: str = ""
+    selected_billing_cycle: str = "quarterly"
 
 
 class SimulatorMessageRequest(BaseModel):
@@ -214,11 +193,15 @@ def create_app(
     # =========================================================================
     @app.get("/api/status")
     async def get_status():
+        active_agent_name, active_agent_gender = resolve_voice_persona(
+            app_settings.sarvam_tts_speaker, app_settings.gym_agent_name
+        )
         return {
             "status": "ok",
             "gym_name": app_settings.gym_name,
             "gym_city": app_settings.gym_city,
-            "agent_name": app_settings.gym_agent_name,
+            "agent_name": active_agent_name,
+            "agent_gender": active_agent_gender,
             "twilio_phone_number": app_settings.twilio_phone_number or "",
             "public_base_url": app_settings.normalized_public_url,
             "sarvam_configured": app_settings.has_sarvam_key,
@@ -232,6 +215,7 @@ def create_app(
                 "temperature": app_settings.sarvam_tts_temperature,
             },
             "voices": CURATED_VOICES,
+            "languages": SUPPORTED_LANGUAGES,
             "credit_saver": {
                 "enabled": app_settings.credit_saver_mode,
                 "mock_mode": app_settings.sarvam_mock_mode,
@@ -252,17 +236,25 @@ def create_app(
     async def select_active_voice(req: VoiceSelectRequest):
         app_settings.sarvam_tts_speaker = req.speaker
         app_settings.sarvam_tts_model = req.model
+        agent_name, agent_gender = resolve_voice_persona(req.speaker, app_settings.gym_agent_name)
+        app_settings.gym_agent_name = agent_name
         return {
             "ok": True,
             "speaker": app_settings.sarvam_tts_speaker,
             "model": app_settings.sarvam_tts_model,
+            "agent_name": agent_name,
+            "agent_gender": agent_gender,
         }
 
     @app.post("/api/voice/preview")
     async def preview_voice(req: VoicePreviewRequest):
-        sample = req.sample_text or (
-            f"Hey! Welcome to {app_settings.gym_name} in {app_settings.gym_city}. "
-            f"With our New Year Fit twenty twenty-seven offer, you get 20 percent off plus a 3-day free trial!"
+        agent_name, agent_gender = resolve_voice_persona(req.speaker, app_settings.gym_agent_name)
+        sample = req.sample_text or build_opening_greeting(
+            settings=app_settings,
+            direction="inbound",
+            preferred_language=req.language_code,
+            agent_name=agent_name,
+            agent_gender=agent_gender,
         )
         audio = await tts_client.synthesize_browser_audio(
             text=sample,
@@ -312,6 +304,22 @@ def create_app(
     @app.get("/api/calls")
     async def list_calls():
         return {"calls": app_db.list_calls(), "metrics": app_db.get_metrics()}
+
+    @app.delete("/api/calls")
+    async def clear_call_history():
+        deleted_count = app_db.clear_calls()
+        simulator_sessions.clear()
+        await event_bus.broadcast("calls_cleared", {"deleted": deleted_count})
+        return {"ok": True, "deleted": deleted_count}
+
+    @app.delete("/api/calls/{call_id}")
+    async def delete_single_call(call_id: str):
+        deleted = app_db.delete_call(call_id)
+        simulator_sessions.pop(call_id, None)
+        if not deleted:
+            raise HTTPException(status_code=404, detail="Call not found")
+        await event_bus.broadcast("call_deleted", {"call_id": call_id})
+        return {"ok": True, "call_id": call_id}
 
     @app.get("/api/calls/{call_id}")
     async def get_call_detail(call_id: str):
@@ -367,6 +375,8 @@ def create_app(
             "fitness_goal": fitness_goal,
             "preferred_language": preferred_language,
             "lead_notes": lead_notes,
+            "selected_plan_id": req.selected_plan_id,
+            "selected_billing_cycle": req.selected_billing_cycle,
         }
 
         try:
@@ -401,12 +411,19 @@ def create_app(
             detected_language=req.preferred_language,
         )
         call_id = call_record["id"]
+        agent_name, agent_gender = resolve_voice_persona(
+            app_settings.sarvam_tts_speaker, app_settings.gym_agent_name
+        )
         sys_prompt = build_system_prompt(
             settings=app_settings,
             direction=direction,
             caller_name=req.caller_name,
             fitness_goal=req.fitness_goal,
             preferred_language=req.preferred_language,
+            selected_plan_id=req.selected_plan_id,
+            selected_billing_cycle=req.selected_billing_cycle,
+            agent_name=agent_name,
+            agent_gender=agent_gender,
         )
         greeting = build_opening_greeting(
             settings=app_settings,
@@ -414,6 +431,9 @@ def create_app(
             caller_name=req.caller_name,
             fitness_goal=req.fitness_goal,
             preferred_language=req.preferred_language,
+            selected_plan_id=req.selected_plan_id,
+            agent_name=agent_name,
+            agent_gender=agent_gender,
         )
         executor = GymToolExecutor(
             db=app_db,
@@ -432,6 +452,13 @@ def create_app(
             ],
             "executor": executor,
             "language": req.preferred_language,
+            "direction": direction,
+            "caller_name": req.caller_name,
+            "fitness_goal": req.fitness_goal,
+            "selected_plan_id": req.selected_plan_id,
+            "selected_billing_cycle": req.selected_billing_cycle,
+            "agent_name": agent_name,
+            "agent_gender": agent_gender,
             "mock_mode": req.mock_mode or app_settings.sarvam_mock_mode,
         }
         msg_row = app_db.add_message(call_id, "assistant", greeting, language_code=req.preferred_language)
@@ -446,6 +473,36 @@ def create_app(
                 usage_stats["sarvam_tts_chars"] += len(greeting)
 
         return {"call_id": call_id, "greeting": greeting, "message": msg_row, "audio": audio, "mock_mode": use_mock}
+
+    @app.post("/api/simulator/{call_id}/context")
+    async def update_simulator_context(call_id: str, req: SimulatorContextRequest):
+        """Sync live UI plan selection into an active call session so Riya always remembers it."""
+        session = simulator_sessions.get(call_id)
+        if not session:
+            raise HTTPException(status_code=404, detail="Simulator session not found or expired")
+
+        session["selected_plan_id"] = req.selected_plan_id
+        session["selected_billing_cycle"] = req.selected_billing_cycle
+        updated_sys = build_system_prompt(
+            settings=app_settings,
+            direction=session.get("direction", "inbound"),
+            caller_name=session.get("caller_name", ""),
+            fitness_goal=session.get("fitness_goal", ""),
+            preferred_language=session.get("language", app_settings.sarvam_default_language),
+            selected_plan_id=req.selected_plan_id,
+            selected_billing_cycle=req.selected_billing_cycle,
+            agent_name=session.get("agent_name", app_settings.gym_agent_name),
+            agent_gender=session.get("agent_gender", "female"),
+        )
+        if session["messages"] and session["messages"][0].get("role") == "system":
+            session["messages"][0]["content"] = updated_sys
+        plan_obj = PLANS_BY_ID.get(req.selected_plan_id) if req.selected_plan_id else None
+        return {
+            "ok": True,
+            "selected_plan_id": req.selected_plan_id,
+            "selected_plan_name": plan_obj.name if plan_obj else "",
+            "selected_billing_cycle": req.selected_billing_cycle,
+        }
 
     @app.post("/api/simulator/{call_id}/message")
     async def send_simulator_message(call_id: str, req: SimulatorMessageRequest):
@@ -692,6 +749,13 @@ def create_app(
     assets_dir = dist_dir / "assets"
     if assets_dir.exists():
         app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
+
+    @app.get("/logo.jpg", include_in_schema=False)
+    async def serve_logo():
+        logo_file = dist_dir / "logo.jpg"
+        if logo_file.exists():
+            return FileResponse(str(logo_file), media_type="image/jpeg")
+        raise HTTPException(status_code=404, detail="Logo not found")
 
     @app.get("/", include_in_schema=False)
     async def serve_root():

@@ -114,6 +114,8 @@ class VoiceCallSession:
         self.fitness_goal = params.get("fitness_goal") or ""
         self.detected_language = params.get("preferred_language") or self.settings.sarvam_default_language
         lead_notes = params.get("lead_notes") or ""
+        selected_plan_id = params.get("selected_plan_id") or ""
+        selected_billing_cycle = params.get("selected_billing_cycle") or "quarterly"
 
         existing = self.db.get_call(self.call_id)
         if existing:
@@ -137,6 +139,11 @@ class VoiceCallSession:
             )
             self.db.update_call(self.call_id, stream_sid=self.stream_sid, status="in-progress")
 
+        speaker_key = self.settings.sarvam_tts_speaker or ""
+        inferred_agent_name = speaker_key.split("_")[0].capitalize() if speaker_key else self.settings.gym_agent_name
+        male_prefixes = {"ashwin", "tarun", "anand", "dev", "rohan", "rahul", "shubh", "aditya", "amit", "kabir", "ratan", "manan", "sumit", "sunny", "varun", "nilesh", "bhavik", "arnab", "arun", "manas", "midhun"}
+        agent_gender = "male" if speaker_key.split("_")[0].lower() in male_prefixes else "female"
+
         system_prompt = build_system_prompt(
             settings=self.settings,
             direction=self.direction,
@@ -144,6 +151,10 @@ class VoiceCallSession:
             fitness_goal=self.fitness_goal,
             preferred_language=self.detected_language,
             lead_notes=lead_notes,
+            selected_plan_id=selected_plan_id,
+            selected_billing_cycle=selected_billing_cycle,
+            agent_name=inferred_agent_name,
+            agent_gender=agent_gender,
         )
         self.messages = [{"role": "system", "content": system_prompt}]
         self.tool_executor = GymToolExecutor(
@@ -202,6 +213,9 @@ class VoiceCallSession:
             caller_name=self.caller_name,
             fitness_goal=self.fitness_goal,
             preferred_language=self.detected_language,
+            selected_plan_id=selected_plan_id,
+            agent_name=inferred_agent_name,
+            agent_gender=agent_gender,
         )
         self.messages.append({"role": "assistant", "content": greeting})
         msg_row = self.db.add_message(

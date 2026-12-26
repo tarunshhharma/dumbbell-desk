@@ -1,22 +1,22 @@
 import React, { useCallback, useEffect, useState } from "react";
 import {
   CalendarCheck2,
-  Dumbbell,
   PhoneCall,
   PhoneIncoming,
   PhoneOutgoing,
   Radio,
+  Settings2,
   ShieldCheck,
-  Sparkles,
   Timer,
+  Users,
 } from "lucide-react";
 import { api, createDashboardSocket } from "./api";
+import BrandLogo from "./components/BrandLogo";
 import OutboundLauncher from "./components/OutboundLauncher";
 import WebPhoneCard from "./components/WebPhoneCard";
 import LiveCallPanel from "./components/LiveCallPanel";
 import LeadsAndBookings from "./components/LeadsAndBookings";
 import PlansCatalog from "./components/PlansCatalog";
-import SimulatorModal from "./components/SimulatorModal";
 
 export default function App() {
   const [status, setStatus] = useState(null);
@@ -32,13 +32,32 @@ export default function App() {
     avg_latency_ms: 0,
   });
 
+  const [activeTab, setActiveTab] = useState("desk");
+  const [callChannel, setCallChannel] = useState("web");
   const [selectedCallId, setSelectedCallId] = useState(null);
   const [selectedCall, setSelectedCall] = useState(null);
   const [liveState, setLiveState] = useState("listening");
   const [partialText, setPartialText] = useState("");
   const [wsConnected, setWsConnected] = useState(false);
-  const [simOpen, setSimOpen] = useState(false);
-  const [callChannel, setCallChannel] = useState("web");
+  const [showSystemMenu, setShowSystemMenu] = useState(false);
+  const [selectedPlanId, setSelectedPlanId] = useState(null);
+  const [selectedBillingCycle, setSelectedBillingCycle] = useState("quarterly");
+
+  const selectedPlan = plans.find((p) => p.id === selectedPlanId) || null;
+  const activeAgentName = status?.agent_name || "Ishita";
+
+  const handleClearCallHistory = async () => {
+    try {
+      await api.clearCalls();
+      setCalls([]);
+      setSelectedCallId(null);
+      setSelectedCall(null);
+      setPartialText("");
+      loadAll();
+    } catch {
+      // Ignore transient errors
+    }
+  };
 
   const loadAll = useCallback(async () => {
     try {
@@ -134,6 +153,12 @@ export default function App() {
           loadAll();
         } else if (type === "lead_updated") {
           setLeads((prev) => [payload, ...prev.filter((l) => l.id !== payload.id)]);
+        } else if (type === "calls_cleared") {
+          setCalls([]);
+          setSelectedCallId(null);
+          setSelectedCall(null);
+          setPartialText("");
+          loadAll();
         } else if (type === "call_ended" || type === "call_status") {
           loadAll();
           if ((payload.id || payload.call_id) === selectedCallId) {
@@ -147,217 +172,290 @@ export default function App() {
   }, [selectedCallId, loadAll, loadCallDetail]);
 
   return (
-    <div className="min-h-screen text-slate-100">
-      {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-teal-500 text-slate-950 shadow-lg shadow-emerald-500/20">
-              <Dumbbell className="h-5 w-5" />
-            </div>
+    <div className="min-h-screen text-stone-900">
+      {/* Crisp Full-Width Light Header */}
+      <header className="sticky top-0 z-30 border-b border-stone-200/80 bg-white/90 backdrop-blur-xl">
+        <div className="mx-auto max-w-[1440px] px-4 sm:px-8 h-[76px] flex items-center justify-between gap-4">
+          {/* Brand */}
+          <div className="flex items-center gap-3.5">
+            <BrandLogo className="h-14 w-14" />
             <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-lg font-bold tracking-tight text-white">Dumbbell Desk</h1>
-                <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
-                  {status?.gym_name || "Rocket Fitness"}
-                </span>
-              </div>
-              <p className="text-xs text-slate-400">
-                Twilio Media Streams × Sarvam AI (Saaras v4 · Sarvam 105B · Bulbul v4)
+              <h1 className="text-xl font-extrabold tracking-tight text-stone-900 leading-none">
+                Dumbbell Desk
+              </h1>
+              <p className="text-xs text-stone-500 mt-1 font-medium">
+                {status?.gym_name || "Rocket Fitness"} · {status?.gym_city || "Noida"}
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          {/* 2 Clean Tabs with Smooth Sliding Pill Indicator */}
+          <nav className="relative grid grid-cols-2 w-[280px] sm:w-[310px] rounded-xl border border-stone-200/90 bg-stone-100/90 p-1">
             <span
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs ${
-                status?.sarvam_configured
-                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
-                  : "border-amber-500/30 bg-amber-500/10 text-amber-300"
+              aria-hidden="true"
+              className={`pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-lg bg-stone-900 shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                activeTab === "crm" ? "translate-x-full" : "translate-x-0"
               }`}
-            >
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  status?.sarvam_configured ? "bg-emerald-400" : "bg-amber-400"
-                }`}
-              />
-              Sarvam {status?.sarvam_configured ? "Ready" : "Key Needed"}
-            </span>
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs ${
-                status?.twilio_configured
-                  ? "border-sky-500/30 bg-sky-500/10 text-sky-300"
-                  : "border-amber-500/30 bg-amber-500/10 text-amber-300"
-              }`}
-            >
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  status?.twilio_configured ? "bg-sky-400" : "bg-amber-400"
-                }`}
-              />
-              Twilio {status?.twilio_configured ? "Connected" : "Config Needed"}
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs text-emerald-300">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              Credit Saver ({Math.round((status?.credit_saver?.max_call_duration_seconds || 120) / 60)}m cap ·{" "}
-              {status?.usage?.twilio_calls_placed || 0} Twilio calls)
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-800 bg-slate-900 px-2.5 py-1 text-xs text-slate-300">
-              <Radio className={`h-3.5 w-3.5 ${wsConnected ? "text-emerald-400" : "text-slate-500"}`} />
-              {wsConnected ? "Live" : "Reconnecting"}
-            </span>
+            />
             <button
-              onClick={() => setSimOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-amber-400 px-3.5 py-1.5 text-xs font-bold text-slate-950 hover:bg-amber-300 transition shadow-md shadow-amber-500/15"
+              onClick={() => setActiveTab("desk")}
+              className={`relative z-10 flex items-center justify-center gap-2 rounded-lg py-1.5 text-sm font-semibold transition-colors duration-200 ${
+                activeTab === "desk" ? "text-white" : "text-stone-600 hover:text-stone-900"
+              }`}
             >
-              <Sparkles className="h-3.5 w-3.5" /> Voice Simulator
+              <PhoneCall className="h-4 w-4" />
+              Live Desk
             </button>
+            <button
+              onClick={() => setActiveTab("crm")}
+              className={`relative z-10 flex items-center justify-center gap-2 rounded-lg py-1.5 text-sm font-semibold transition-colors duration-200 ${
+                activeTab === "crm" ? "text-white" : "text-stone-600 hover:text-stone-900"
+              }`}
+            >
+              <Users className="h-4 w-4" />
+              Leads &amp; Trials
+              {bookings.length > 0 && (
+                <span
+                  className={`rounded-full px-1.5 py-0.2 text-xs font-bold transition-colors ${
+                    activeTab === "crm"
+                      ? "bg-orange-500 text-white"
+                      : "bg-emerald-100 text-emerald-700"
+                  }`}
+                >
+                  {bookings.length}
+                </span>
+              )}
+            </button>
+          </nav>
+
+          {/* System Status Trigger */}
+          <div className="relative">
+            <button
+              onClick={() => setShowSystemMenu((v) => !v)}
+              className="inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-sm font-semibold text-stone-700 hover:border-stone-300 shadow-xs transition"
+            >
+              <span
+                className={`h-2.5 w-2.5 rounded-full ${
+                  status?.sarvam_configured && wsConnected ? "bg-emerald-500" : "bg-amber-500"
+                }`}
+              />
+              <span className="hidden sm:inline">
+                {status?.sarvam_configured ? "Sarvam Live" : "Setup"}
+              </span>
+              <Settings2 className="h-4 w-4 text-stone-400" />
+            </button>
+
+            {showSystemMenu && (
+              <div className="animate-panel-swap absolute right-0 mt-2 w-76 rounded-2xl border border-stone-200 bg-white p-4 shadow-xl shadow-stone-900/10 space-y-3 text-sm z-40">
+                <div className="font-bold text-stone-900">System & Credit Guard</div>
+                <div className="space-y-2 text-stone-700 text-xs">
+                  <div className="flex justify-between">
+                    <span className="text-stone-500">Sarvam Voice Stack</span>
+                    <span className={status?.sarvam_configured ? "text-emerald-600 font-semibold" : "text-amber-600 font-semibold"}>
+                      {status?.sarvam_configured ? "Connected" : "Key Needed"}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-stone-500">Twilio PSTN</span>
+                    <span className={status?.twilio_configured ? "text-emerald-600 font-semibold" : "text-stone-500"}>
+                      {status?.twilio_configured ? "Connected" : "Standby (0 used)"}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-stone-500">Languages</span>
+                    <span className="text-orange-600 font-semibold">10 Indian + EN</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-stone-500">Live Socket</span>
+                    <span className="inline-flex items-center gap-1 font-medium">
+                      <Radio className={`h-3.5 w-3.5 ${wsConnected ? "text-emerald-500" : "text-stone-400"}`} />
+                      {wsConnected ? "Connected" : "Reconnecting"}
+                    </span>
+                  </div>
+                </div>
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800 flex items-center gap-2 font-medium">
+                  <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600" />
+                  <span>
+                    {Math.round((status?.credit_saver?.max_call_duration_seconds || 120) / 60)}m cap ·{" "}
+                    {status?.usage?.twilio_calls_placed || 0} Twilio calls
+                  </span>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="mx-auto max-w-7xl px-4 sm:px-6 py-6 space-y-6">
-        {/* KPI Strip */}
-        <section className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-          <div className="rounded-2xl border border-slate-800/80 bg-slate-900/70 p-4 flex items-center justify-between">
-            <div>
-              <p className="text-xs text-slate-400">Total AI Calls</p>
-              <p className="text-2xl font-bold text-white mt-0.5">{metrics.total_calls || 0}</p>
-            </div>
-            <div className="h-10 w-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
-              <PhoneCall className="h-5 w-5" />
-            </div>
-          </div>
-          <div className="rounded-2xl border border-slate-800/80 bg-slate-900/70 p-4 flex items-center justify-between">
-            <div>
-              <p className="text-xs text-slate-400">Inbound / Outbound</p>
-              <p className="text-2xl font-bold text-white mt-0.5">
-                {metrics.inbound_calls || 0}{" "}
-                <span className="text-slate-500 text-base">/</span> {metrics.outbound_calls || 0}
-              </p>
-            </div>
-            <div className="h-10 w-10 rounded-xl bg-sky-500/10 text-sky-400 flex items-center justify-center gap-0.5">
-              <PhoneIncoming className="h-4 w-4" />
-              <PhoneOutgoing className="h-4 w-4 text-amber-400" />
-            </div>
-          </div>
-          <div className="rounded-2xl border border-slate-800/80 bg-slate-900/70 p-4 flex items-center justify-between">
-            <div>
-              <p className="text-xs text-slate-400">Free Trials Booked</p>
-              <p className="text-2xl font-bold text-emerald-400 mt-0.5">{metrics.total_bookings || 0}</p>
-            </div>
-            <div className="h-10 w-10 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center">
-              <CalendarCheck2 className="h-5 w-5" />
-            </div>
-          </div>
-          <div className="rounded-2xl border border-slate-800/80 bg-slate-900/70 p-4 flex items-center justify-between">
-            <div>
-              <p className="text-xs text-slate-400">Avg Turn Latency</p>
-              <p className="text-2xl font-bold text-white mt-0.5">
-                {metrics.avg_latency_ms ? `${metrics.avg_latency_ms}ms` : "—"}
-              </p>
-            </div>
-            <div className="h-10 w-10 rounded-xl bg-violet-500/10 text-violet-400 flex items-center justify-center">
-              <Timer className="h-5 w-5" />
-            </div>
-          </div>
-        </section>
+      {/* Main Content — Full Width, Zero Wasted Margins */}
+      <main className="mx-auto max-w-[1440px] px-4 sm:px-8 py-5 space-y-6">
+        {activeTab === "desk" && (
+          <div key="desk-view" className="animate-view-enter space-y-6">
+            <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:h-[600px]">
+              <div className="lg:col-span-5 flex flex-col gap-3 min-h-0 h-full">
+                {/* Sliding Channel Switch */}
+                <div className="relative shrink-0 grid grid-cols-2 rounded-xl border border-stone-200 bg-stone-100/90 p-1">
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-lg bg-white shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                      callChannel === "twilio" ? "translate-x-full" : "translate-x-0"
+                    }`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setCallChannel("web")}
+                    className={`relative z-10 rounded-lg py-2 text-sm font-semibold transition-colors duration-200 ${
+                      callChannel === "web" ? "text-stone-900" : "text-stone-500 hover:text-stone-800"
+                    }`}
+                  >
+                    Web Voice
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCallChannel("twilio")}
+                    className={`relative z-10 rounded-lg py-2 text-sm font-semibold transition-colors duration-200 ${
+                      callChannel === "twilio" ? "text-stone-900" : "text-stone-500 hover:text-stone-800"
+                    }`}
+                  >
+                    Twilio Phone
+                  </button>
+                </div>
 
-        {/* Launcher + Live Monitor */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <div className="lg:col-span-4 space-y-3">
-            {/* Channel Toggle: Sarvam Web Voice (0 Twilio credits) vs Twilio Live Phone */}
-            <div className="grid grid-cols-2 rounded-xl border border-slate-800 bg-slate-900/90 p-1">
-              <button
-                type="button"
-                onClick={() => setCallChannel("web")}
-                className={`rounded-lg py-2 text-xs font-semibold transition ${
-                  callChannel === "web"
-                    ? "bg-emerald-500 text-slate-950 shadow"
-                    : "text-slate-400 hover:text-white"
-                }`}
-              >
-                Web Voice (0 Twilio)
-              </button>
-              <button
-                type="button"
-                onClick={() => setCallChannel("twilio")}
-                className={`rounded-lg py-2 text-xs font-semibold transition ${
-                  callChannel === "twilio"
-                    ? "bg-sky-500 text-slate-950 shadow"
-                    : "text-slate-400 hover:text-white"
-                }`}
-              >
-                Twilio Phone {status?.twilio_configured ? "●" : "(Later)"}
-              </button>
-            </div>
+                <div key={callChannel} className="flex-1 min-h-0 animate-panel-swap">
+                  {callChannel === "web" ? (
+                    <WebPhoneCard
+                      sarvamReady={Boolean(status?.sarvam_configured)}
+                      voices={status?.voices || []}
+                      languages={status?.languages || []}
+                      activeVoice={
+                        status?.models
+                          ? { model: status.models.tts, speaker: status.models.speaker }
+                          : null
+                      }
+                      selectedPlan={selectedPlan}
+                      selectedBillingCycle={selectedBillingCycle}
+                      agentName={activeAgentName}
+                      onClearPlan={() => setSelectedPlanId(null)}
+                      onVoiceChanged={(v) =>
+                        setStatus((prev) =>
+                          prev
+                            ? {
+                                ...prev,
+                                agent_name: v.agent_name || prev.agent_name,
+                                agent_gender: v.agent_gender || prev.agent_gender,
+                                models: { ...prev.models, tts: v.model, speaker: v.speaker },
+                              }
+                            : prev
+                        )
+                      }
+                      onCallStarted={(cid) => {
+                        setSelectedCallId(cid);
+                        loadAll();
+                      }}
+                      onTurnDone={(cid) => {
+                        loadCallDetail(cid);
+                        loadAll();
+                      }}
+                    />
+                  ) : (
+                    <OutboundLauncher
+                      status={status}
+                      selectedPlan={selectedPlan}
+                      selectedBillingCycle={selectedBillingCycle}
+                      onClearPlan={() => setSelectedPlanId(null)}
+                      onCallLaunched={(cid) => {
+                        setSelectedCallId(cid);
+                        loadAll();
+                      }}
+                    />
+                  )}
+                </div>
+              </div>
 
-            {callChannel === "web" ? (
-              <WebPhoneCard
-                sarvamReady={Boolean(status?.sarvam_configured)}
-                voices={status?.voices || []}
-                activeVoice={
-                  status?.models
-                    ? { model: status.models.tts, speaker: status.models.speaker }
-                    : null
-                }
-                onVoiceChanged={(v) =>
-                  setStatus((prev) =>
-                    prev ? { ...prev, models: { ...prev.models, tts: v.model, speaker: v.speaker } } : prev
-                  )
-                }
-                onCallStarted={(cid) => {
-                  setSelectedCallId(cid);
-                  loadAll();
-                }}
-                onTurnDone={(cid) => {
-                  loadCallDetail(cid);
-                  loadAll();
-                }}
-              />
-            ) : (
-              <OutboundLauncher
-                status={status}
-                onCallLaunched={(cid) => {
-                  setSelectedCallId(cid);
-                  loadAll();
-                }}
-              />
-            )}
-          </div>
-          <div className="lg:col-span-8">
-            <LiveCallPanel
-              calls={calls}
-              selectedCall={selectedCall}
-              selectedCallId={selectedCallId}
-              onSelectCall={(cid) => setSelectedCallId(cid)}
-              liveState={liveState}
-              partialText={partialText}
+              <div className="lg:col-span-7 min-h-0 h-full">
+                <LiveCallPanel
+                  calls={calls}
+                  selectedCall={selectedCall}
+                  selectedCallId={selectedCallId}
+                  onSelectCall={(cid) => setSelectedCallId(cid)}
+                  onClearHistory={handleClearCallHistory}
+                  agentName={activeAgentName}
+                  liveState={liveState}
+                  partialText={partialText}
+                />
+              </div>
+            </section>
+
+            {/* Membership Plans right on the Homepage */}
+            <PlansCatalog
+              plans={plans}
+              agentName={activeAgentName}
+              selectedPlanId={selectedPlanId}
+              onSelectPlan={(planId) => setSelectedPlanId(planId)}
+              billingCycle={selectedBillingCycle}
+              onBillingCycleChange={(c) => setSelectedBillingCycle(c)}
             />
           </div>
-        </section>
+        )}
 
-        {/* CRM: Leads + Booked Trials */}
-        <LeadsAndBookings
-          leads={leads}
-          bookings={bookings}
-          onRefresh={loadAll}
-          onCallLaunched={(cid) => setSelectedCallId(cid)}
-        />
+        {activeTab === "crm" && (
+          <div key="crm-view" className="animate-view-enter space-y-5">
+            <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-stone-500">Total AI Calls</p>
+                  <p className="text-3xl font-extrabold text-stone-900 mt-1">{metrics.total_calls || 0}</p>
+                </div>
+                <div className="h-11 w-11 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center">
+                  <PhoneCall className="h-5 w-5" />
+                </div>
+              </div>
+              <div className="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-stone-500">Inbound / Outbound</p>
+                  <p className="text-3xl font-extrabold text-stone-900 mt-1">
+                    {metrics.inbound_calls || 0}{" "}
+                    <span className="text-stone-300 text-xl">/</span> {metrics.outbound_calls || 0}
+                  </p>
+                </div>
+                <div className="h-11 w-11 rounded-xl bg-stone-100 flex items-center justify-center gap-1">
+                  <PhoneIncoming className="h-4 w-4 text-emerald-600" />
+                  <PhoneOutgoing className="h-4 w-4 text-orange-500" />
+                </div>
+              </div>
+              <div className="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-stone-500">Free Trials Booked</p>
+                  <p className="text-3xl font-extrabold text-emerald-600 mt-1">{metrics.total_bookings || 0}</p>
+                </div>
+                <div className="h-11 w-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                  <CalendarCheck2 className="h-5 w-5" />
+                </div>
+              </div>
+              <div className="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-stone-500">Avg Latency</p>
+                  <p className="text-3xl font-extrabold text-stone-900 mt-1">
+                    {metrics.avg_latency_ms ? `${metrics.avg_latency_ms}ms` : "—"}
+                  </p>
+                </div>
+                <div className="h-11 w-11 rounded-xl bg-stone-100 text-stone-500 flex items-center justify-center">
+                  <Timer className="h-5 w-5" />
+                </div>
+              </div>
+            </section>
 
-        {/* Plans Catalog */}
-        <PlansCatalog plans={plans} />
+            <LeadsAndBookings
+              leads={leads}
+              bookings={bookings}
+              onRefresh={loadAll}
+              onCallLaunched={(cid) => {
+                setSelectedCallId(cid);
+                setActiveTab("desk");
+              }}
+            />
+          </div>
+        )}
       </main>
-
-      <SimulatorModal
-        open={simOpen}
-        onClose={() => setSimOpen(false)}
-        onCallCreated={(cid) => {
-          setSelectedCallId(cid);
-          loadAll();
-        }}
-      />
     </div>
   );
 }

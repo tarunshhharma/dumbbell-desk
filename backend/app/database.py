@@ -327,6 +327,21 @@ class Database:
             ).fetchall()
             return [dict(r) for r in rows]
 
+    def clear_calls(self) -> int:
+        with self._lock, self._connect() as conn:
+            count = conn.execute("SELECT COUNT(*) FROM calls").fetchone()[0]
+            conn.execute("DELETE FROM transcript_messages")
+            conn.execute("DELETE FROM tool_events")
+            conn.execute("DELETE FROM calls")
+            return count
+
+    def delete_call(self, call_id: str) -> bool:
+        with self._lock, self._connect() as conn:
+            cur = conn.execute("DELETE FROM calls WHERE id = ?", (call_id,))
+            conn.execute("DELETE FROM transcript_messages WHERE call_id = ?", (call_id,))
+            conn.execute("DELETE FROM tool_events WHERE call_id = ?", (call_id,))
+            return cur.rowcount > 0
+
     def add_message(
         self,
         call_id: str,

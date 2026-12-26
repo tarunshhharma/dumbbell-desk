@@ -33,7 +33,7 @@ Twilio Voice  ──(TwiML <Connect><Stream>)──►  FastAPI WebSocket (/ws/t
 ### Key Features
 - **Zero-Transcoding Telephony Pipeline:** Twilio Media Streams sends 8kHz μ-law base64 frames directly to **Saaras v4 Realtime STT** (`encoding=mulaw&sample_rate=8000`), and **Bulbul v4-Flash Streaming TTS** returns 8kHz μ-law frames straight back to Twilio.
 - **Real-Time Barge-In:** As soon as Saaras server-side VAD detects `vad.speech_start`, Dumbbell Desk clears Twilio's playback buffer and cancels in-flight generation so callers can interrupt naturally.
-- **Native Multilingual & Code-Switching:** Start in Indian English and switch seamlessly into Hindi, Hinglish, Tamil, Telugu, Kannada, Marathi, or Bengali mid-call.
+- **Native Multilingual & Code-Switching (10 Indian Languages + English):** Supports **Hindi, Tamil, Telugu, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi, Odia, and Indian English** with native opening greetings, language-matched Bulbul v4 voices, and seamless mid-call code-switching.
 - **Dual Modes:**
   - **Inbound Hotline:** Answers prospect calls 24/7, explains membership tiers, applies New Year `FIT2027` (20% off + ₹1,000 joining fee waived) and student discounts, books a 3-day free VIP trial, and sends a **Twilio SMS confirmation**.
   - **Outbound Campaign Caller:** Click-to-call launcher & CRM lead queue that calls prospects with personalized New Year fitness offers.
