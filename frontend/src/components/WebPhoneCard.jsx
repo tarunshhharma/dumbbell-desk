@@ -364,11 +364,11 @@ export default function WebPhoneCard({
             {/* Voice Persona + Test */}
             <div className="space-y-1.5">
               <label className="block text-sm font-semibold text-stone-800">Voice Persona</label>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 min-w-0">
                 <select
                   value={selectedKey}
                   onChange={(e) => handleVoiceChange(e.target.value)}
-                  className="flex-1 rounded-xl border border-stone-200 bg-stone-50/80 px-3.5 py-2.5 text-sm text-stone-800 focus:border-orange-400 focus:bg-white focus:outline-none"
+                  className="flex-1 min-w-0 w-full truncate rounded-xl border border-stone-200 bg-stone-50/80 px-3 py-2.5 text-xs sm:text-sm text-stone-800 focus:border-orange-400 focus:bg-white focus:outline-none"
                 >
                   {voices.map((v) => (
                     <option key={`${v.model}|${v.speaker}`} value={`${v.model}|${v.speaker}`}>
@@ -380,7 +380,7 @@ export default function WebPhoneCard({
                   type="button"
                   onClick={handlePreviewVoice}
                   disabled={previewing || !sarvamReady}
-                  className="shrink-0 inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-stone-700 hover:bg-stone-50 hover:border-stone-300 disabled:opacity-50 transition"
+                  className="shrink-0 inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-xs sm:text-sm font-semibold text-stone-700 hover:bg-stone-50 hover:border-stone-300 disabled:opacity-50 transition"
                 >
                   <Play className="h-3.5 w-3.5 text-emerald-600 fill-emerald-600" />
                   {previewing ? "..." : "Test"}
@@ -516,7 +516,7 @@ export default function WebPhoneCard({
                 value={textInput}
                 onChange={(e) => setTextInput(e.target.value)}
                 placeholder={`Or type a message to ${agentName}...`}
-                className="flex-1 rounded-xl border border-stone-200 bg-stone-50 px-4 py-2.5 text-sm text-stone-900 placeholder-stone-400 focus:border-orange-400 focus:bg-white focus:outline-none"
+                className="flex-1 min-w-0 rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 text-sm text-stone-900 placeholder-stone-400 focus:border-orange-400 focus:bg-white focus:outline-none"
               />
               <button
                 type="submit"
