@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   CalendarCheck2,
   PhoneCall,
@@ -42,6 +42,25 @@ export default function App() {
   const [showSystemMenu, setShowSystemMenu] = useState(false);
   const [selectedPlanId, setSelectedPlanId] = useState(null);
   const [selectedBillingCycle, setSelectedBillingCycle] = useState("quarterly");
+  const systemMenuRef = useRef(null);
+
+  useEffect(() => {
+    if (!showSystemMenu) return;
+    const handleOutside = (e) => {
+      if (systemMenuRef.current && !systemMenuRef.current.contains(e.target)) {
+        setShowSystemMenu(false);
+      }
+    };
+    const handleEsc = (e) => {
+      if (e.key === "Escape") setShowSystemMenu(false);
+    };
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleEsc);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleEsc);
+    };
+  }, [showSystemMenu]);
 
   const selectedPlan = plans.find((p) => p.id === selectedPlanId) || null;
   const activeAgentName = status?.agent_name || "Ishita";
@@ -229,7 +248,7 @@ export default function App() {
           </nav>
 
           {/* System Status Trigger */}
-          <div className="relative">
+          <div className="relative" ref={systemMenuRef}>
             <button
               onClick={() => setShowSystemMenu((v) => !v)}
               className="inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-sm font-semibold text-stone-700 hover:border-stone-300 shadow-xs transition"
@@ -246,38 +265,40 @@ export default function App() {
             </button>
 
             {showSystemMenu && (
-              <div className="animate-panel-swap absolute right-0 mt-2 w-76 rounded-2xl border border-stone-200 bg-white p-4 shadow-xl shadow-stone-900/10 space-y-3 text-sm z-40">
-                <div className="font-bold text-stone-900">System & Credit Guard</div>
-                <div className="space-y-2 text-stone-700 text-xs">
-                  <div className="flex justify-between">
-                    <span className="text-stone-500">Sarvam Voice Stack</span>
-                    <span className={status?.sarvam_configured ? "text-emerald-600 font-semibold" : "text-amber-600 font-semibold"}>
+              <div className="animate-panel-swap absolute right-0 mt-2 w-80 rounded-2xl border border-stone-200 bg-white p-4 shadow-xl shadow-stone-900/10 space-y-3.5 z-40">
+                <div className="text-sm font-bold text-stone-900 border-b border-stone-100 pb-2.5">
+                  System &amp; Credit Guard
+                </div>
+                <div className="space-y-2.5 text-xs">
+                  <div className="flex items-center justify-between gap-4">
+                    <span className="text-stone-500 whitespace-nowrap">Sarvam Voice Stack</span>
+                    <span className={`whitespace-nowrap font-semibold ${status?.sarvam_configured ? "text-emerald-600" : "text-amber-600"}`}>
                       {status?.sarvam_configured ? "Connected" : "Key Needed"}
                     </span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-stone-500">Twilio PSTN</span>
-                    <span className={status?.twilio_configured ? "text-emerald-600 font-semibold" : "text-stone-500"}>
+                  <div className="flex items-center justify-between gap-4">
+                    <span className="text-stone-500 whitespace-nowrap">Twilio PSTN</span>
+                    <span className={`whitespace-nowrap ${status?.twilio_configured ? "text-emerald-600 font-semibold" : "text-stone-600 font-medium"}`}>
                       {status?.twilio_configured ? "Connected" : "Standby (0 used)"}
                     </span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-stone-500">Languages</span>
-                    <span className="text-orange-600 font-semibold">10 Indian + EN</span>
+                  <div className="flex items-center justify-between gap-4">
+                    <span className="text-stone-500 whitespace-nowrap">Languages</span>
+                    <span className="whitespace-nowrap text-orange-600 font-semibold">10 Indian + EN</span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-stone-500">Live Socket</span>
-                    <span className="inline-flex items-center gap-1 font-medium">
+                  <div className="flex items-center justify-between gap-4">
+                    <span className="text-stone-500 whitespace-nowrap">Live Socket</span>
+                    <span className="whitespace-nowrap inline-flex items-center gap-1.5 font-semibold text-stone-700">
                       <Radio className={`h-3.5 w-3.5 ${wsConnected ? "text-emerald-500" : "text-stone-400"}`} />
                       {wsConnected ? "Connected" : "Reconnecting"}
                     </span>
                   </div>
                 </div>
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800 flex items-center gap-2 font-medium">
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs text-emerald-800 flex items-center gap-2 font-semibold whitespace-nowrap">
                   <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600" />
                   <span>
                     {Math.round((status?.credit_saver?.max_call_duration_seconds || 120) / 60)}m cap ·{" "}
-                    {status?.usage?.twilio_calls_placed || 0} Twilio calls
+                    {status?.usage?.twilio_calls_placed || 0} Twilio calls used
                   </span>
                 </div>
               </div>
